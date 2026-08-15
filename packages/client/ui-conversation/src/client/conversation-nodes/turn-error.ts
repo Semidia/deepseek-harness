@@ -2,7 +2,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import type {
   ConversationMatch, ConversationNodeContext, ConversationNodeDefinition, TurnErrorNode,
 } from '@deepseek-ai/dsh-client-runtime/client'
-import { displayFailureMessage } from '@deepseek-ai/dsh-client-runtime/client'
+import { displayFailureMessage, failureDetail } from '@deepseek-ai/dsh-client-runtime/client'
 import type {} from '@deepseek-ai/dsh-llm-retry/types'
 import { chatNode } from './common.ts'
 
@@ -20,6 +20,7 @@ interface TurnErrorState {
     readonly seq: number
     readonly time: number
     readonly message: string
+    readonly detail?: string
     readonly code?: string
   }
 }
@@ -39,10 +40,12 @@ function retryTurn(event: Parameters<ConversationNodeDefinition['match']>[0]): n
 function failureFrom(match: ConversationMatch): TurnErrorState['failure'] | undefined {
   if (match.event.type !== 'turn/end' || match.event.data.reason.kind !== 'error') return undefined
   const failure = match.event.data.reason.error
+  const detail = failureDetail(failure)
   return {
     seq: match.event.seq,
     time: match.event.time,
     message: displayFailureMessage(failure),
+    ...detail === '' ? {} : { detail },
     code: failure.code,
   }
 }
@@ -94,6 +97,7 @@ export const turnErrorDefinition: ConversationNodeDefinition<TurnErrorState> = {
       turn: state.turn,
       step: lastStep(context),
       message: failure.message,
+      ...failure.detail === undefined || failure.detail === '' ? {} : { detail: failure.detail },
       ...failure.code === undefined ? {} : { code: failure.code },
     }
     if (!state.hidden) return chatNode(context, 'turn-error', node.seq, node)
