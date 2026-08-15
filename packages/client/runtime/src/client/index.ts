@@ -86,7 +86,7 @@ export {
 export { emptyAssistantBlock } from './sessions/partial.ts'
 export { isTokenDelta } from './sessions/assistant-timing.ts'
 export { contextForm, contextProvenance } from './sessions/context-provenance.ts'
-export { displayFailureMessage } from './sessions/failure-display.ts'
+export { displayFailureMessage, failureDetail } from './sessions/failure-display.ts'
 export type {
   ConversationContext, ConversationContextOriginKind,
 } from './sessions/conversation-context.ts'

@@ -165,7 +165,10 @@ export interface TurnErrorNode {
   time: number
   turn: number
   step: number
+  /** Friendly copy projected from the durable failure (see displayFailureMessage). */
   message: string
+  /** Raw failure message for an optional technical-detail fold. */
+  detail?: string
   code?: string
 }
 
